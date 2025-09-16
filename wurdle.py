@@ -3,7 +3,7 @@
 WORD = 'SNAKE'
 
 for guess_num in range(1, 7):
-    guess = input(f"{6 - guess_num} chances remaining\nGuess word ").upper()
+    guess = input(f"{6 - guess_num} chances remaining\nGuess word: ").upper()
     if guess == WORD:
         print('Right')
         break
