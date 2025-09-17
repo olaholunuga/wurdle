@@ -1,0 +1,15 @@
+if
+in
+for
+was
+word
+break
+guess
+words
+import
+letter
+random
+chances
+correct
+pathlib
+wordlist
