@@ -16,15 +16,27 @@ def get_random_word():
     return random.choice(words)
 
 def show_guess(guess, word):
+    """show the user's guess on the terminal and classify all letters.
+
+    ## Example:
+
+    >>> show_guess("CRANE", "SNAKE")
+     Correct letters: A, E
+     Misplaced letters: N
+     Wrong letters: C, R
+    """
     correct_letters = {
         letter for letter, correct in zip(guess, word) if letter == correct
     }
     misplaced_letter = set(guess) & set(word) - correct_letters
     wrong_letters = set(guess) - set(word)
 
-    print("Correct letters:", ", ".join(sorted(correct_letters)))
-    print("Misplaced letters:", ", ".join(sorted(misplaced_letter)))
-    print("Wrong letters:", ", ".join(sorted(wrong_letters)))
+    print(" Correct letters:", ", ".join(sorted(correct_letters)))
+    print(" Misplaced letters:", ", ".join(sorted(misplaced_letter)))
+    print(" Wrong letters:", ", ".join(sorted(wrong_letters)))
+
+def game_over(word):
+    print(f"The word was: {word}")
 
 def main():
     # Pre-process
@@ -33,11 +45,12 @@ def main():
     # Process (main loop)
     for guess_num in range(1, 7):
         guess = input(f"\n Guess {guess_num}: ").upper()
-
-        show_guess(guess, word)
         if guess == word:
             break
-    
+        show_guess(guess, word)
     # Post-process
     else:
-        game_over(...)
+        game_over(word)
+
+if __name__ == "__main__":
+    main()
