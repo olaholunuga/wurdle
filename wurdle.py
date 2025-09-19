@@ -5,7 +5,7 @@ from string import ascii_letters
 from rich.console import Console
 from rich.theme import Theme
 
-console = Console(width=40, theme= Theme({"warning": "red on yellow"}))
+console = Console(width=80, theme= Theme({"warning": "red on yellow"}))
 
 def refresh_page(headline):
     console.clear()
@@ -27,36 +27,19 @@ def show_guesses(guesses, word):
         
         console.print("".join(styled_guess), justify="center")
 
-def get_random_word(wordlist):
+def get_random_word(wordlist: list):
     """choose a word at random from an existing word list
        Ensure that the word is five letters long
     """
-    words = [
+    if words := [
         word.upper()
         for word in wordlist
         if len(word) == 5 and all(letter in ascii_letters for letter in word)
-    ]
-    return random.choice(words)
-
-def show_guess(guess, word):
-    """show the user's guess on the terminal and classify all letters.
-
-    ## Example:
-
-    >>> show_guess("CRANE", "SNAKE")
-     Correct letters: A, E
-     Misplaced letters: N
-     Wrong letters: C, R
-    """
-    correct_letters = {
-        letter for letter, correct in zip(guess, word) if letter == correct
-    }
-    misplaced_letter = set(guess) & set(word) - correct_letters
-    wrong_letters = set(guess) - set(word)
-
-    print(" Correct letters:", ", ".join(sorted(correct_letters)))
-    print(" Misplaced letters:", ", ".join(sorted(misplaced_letter)))
-    print(" Wrong letters:", ", ".join(sorted(wrong_letters)))
+    ]:
+        return random.choice(words)
+    else:
+        console.print("No words of lenth 5 in the word list", style="warning")
+        raise SystemExit()
 
 def game_over(guesses, word, guessed_correctly):
     refresh_page(headline="Game Over")
@@ -67,9 +50,28 @@ def game_over(guesses, word, guessed_correctly):
     else:
         console.print(f"\n[bold white on red] Sorry, the word was {word}[/]")
 
+def guess_word(previous_guesses):
+    guess = console.input("\nGuess word: ").upper()
+    if guess in previous_guesses:
+        console.print(f"You've already guessed {guess}.", style="warning")
+        return guess_word(previous_guesses)
+    
+    if len(guess) != 5:
+        console.print("Your guess must be 5 letters.", style="warning")
+        return guess_word(previous_guesses)
+    
+    if any((invalid := letter) not in ascii_letters for letter in guess):
+        console.print(
+            f"Invalid letter: '{invalid}'. Please use English letters.",
+            style="warning",
+        )
+        return guess_word(previous_guesses)
+    
+    return guess
+
 def main():
     # Pre-process
-    words_path = pathlib.Path("wordlist2.txt")
+    words_path = pathlib.Path("wordlist.txt")
     word = get_random_word(words_path.read_text(encoding="utf-8").split("\n"))
     guesses = ["_" * 5] * 6
 
@@ -79,12 +81,9 @@ def main():
         refresh_page(headline=f"Guess {idx + 1}")
         show_guesses(guesses, word)
         
-        guesses[idx] = input(f"\n Guess word: ").upper()
+        guesses[idx] = guess_word(previous_guesses=guesses[:idx])
         if guesses[idx] == word:
             break
-
-        # show_guess(guesses[idx], word)
-    
 
     # Post-process
     game_over(guesses, word, guessed_correctly=guesses[idx] == word)
