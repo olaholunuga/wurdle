@@ -2,15 +2,38 @@
 import pathlib
 import random
 from string import ascii_letters
+from rich.console import Console
+from rich.theme import Theme
 
-def get_random_word():
+console = Console(width=40, theme= Theme({"warning": "red on yellow"}))
+
+def refresh_page(headline):
+    console.clear()
+    console.rule(f"[bold blue]:leafy_green: {headline} :leafy_green: [/]")
+
+def show_guesses(guesses, word):
+    for guess in guesses:
+        styled_guess = []
+        for letter, correct in zip(guess, word):
+            if letter == correct:
+                style = "bold white on green"
+            elif letter in word:
+                style = "bold white on yellow"
+            elif letter in ascii_letters:
+                style = "white on #666666"
+            else:
+                style = "dim"
+            styled_guess.append(f"[{style}]{letter}[/]")
+        
+        console.print("".join(styled_guess), justify="center")
+
+def get_random_word(wordlist):
     """choose a word at random from an existing word list
        Ensure that the word is five letters long
     """
-    wordlist = pathlib.Path("wordlist2.txt")
     words = [
         word.upper()
-        for word in wordlist.read_text(encoding="utf-8").split("\n")
+        for word in wordlist
         if len(word) == 5 and all(letter in ascii_letters for letter in word)
     ]
     return random.choice(words)
@@ -40,14 +63,23 @@ def game_over(word):
 
 def main():
     # Pre-process
-    word = get_random_word()
+    words_path = pathlib.Path("wordlist2.txt")
+    word = get_random_word(words_path.read_text(encoding="utf-8").split("\n"))
+    guesses = ["_" * 5] * 6
+
 
     # Process (main loop)
-    for guess_num in range(1, 7):
-        guess = input(f"\n Guess {guess_num}: ").upper()
-        if guess == word:
+    for idx in range(6):
+        refresh_page(headline=f"Guess {idx + 1}")
+        show_guesses(guesses, word)
+        
+        guesses[idx] = input(f"\n Guess word: ").upper()
+        if guesses[idx] == word:
             break
-        show_guess(guess, word)
+
+        # show_guess(guesses[idx], word)
+    
+
     # Post-process
     else:
         game_over(word)
