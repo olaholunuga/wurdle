@@ -58,8 +58,14 @@ def show_guess(guess, word):
     print(" Misplaced letters:", ", ".join(sorted(misplaced_letter)))
     print(" Wrong letters:", ", ".join(sorted(wrong_letters)))
 
-def game_over(word):
-    print(f"The word was: {word}")
+def game_over(guesses, word, guessed_correctly):
+    refresh_page(headline="Game Over")
+    show_guesses(guesses, word)
+
+    if guessed_correctly:
+        console.print(f"\n[bold wjite on green]correct, the word is {word}[/]")
+    else:
+        console.print(f"\n[bold white on red] Sorry, the word was {word}[/]")
 
 def main():
     # Pre-process
@@ -81,8 +87,7 @@ def main():
     
 
     # Post-process
-    else:
-        game_over(word)
+    game_over(guesses, word, guessed_correctly=guesses[idx] == word)
 
 if __name__ == "__main__":
     main()
